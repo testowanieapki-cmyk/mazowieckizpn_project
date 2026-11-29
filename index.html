@@ -91,6 +91,7 @@ ul.check input:checked+span{color:var(--muted);text-decoration:line-through}
 .btn[aria-pressed=true]{background:var(--ok-bg);border-color:var(--ok-line);color:var(--fg)}
 .btn.pri{background:var(--blue);border-color:var(--blue);color:var(--blue-ink)}
 .nav{display:flex;justify-content:space-between;gap:.7rem;margin-top:2.2rem;padding-top:1rem;border-top:1px solid var(--line)}
+.plan .pn{margin:.6rem 0 0;font-size:.86rem;font-weight:500;white-space:pre-wrap;max-width:none}
 .plan ul{list-style:none;padding:0;margin:.5rem 0 0;display:grid;gap:.3rem;font-weight:500}
 .plan ul li{border:0;border-left:0;padding:0;background:none;font-size:.88rem;font-weight:500}
 .plan{list-style:none;padding:0;margin:1rem 0;display:grid;gap:.4rem}
@@ -224,15 +225,16 @@ function build(){
  <h4>Mój plan</h4><ul class="plan" id="plan"></ul>
  <div class="adopt"><button class="btn pri" type="button" id="copy">Kopiuj plan</button></div>
  <div class="nav"><button class="btn" type="button" data-go="${P.length}">← Wstecz</button><button class="btn" type="button" data-go="0">Na początek</button></div>
- <p class="foot">Mazowiecki Związek Piłki Nożnej. Krótki przewodnik po dobrych praktykach podczas kursów realizowanych przez Szkołę Trenerów Mazowieckiego Związku Piłki NOżnej.</p></section>`);
+ <p class="foot">Mazowiecki Związek Piłki Nożnej. Krótki przewodnik po dobrych praktykach podczas kursów realizowanych przez Szkołę Trenerów Mazowieckiego Związku Piłki Nożnej.</p></section>`);
  main.innerHTML=slides.join('');
 }
 const mark=(i,k)=>(state.chk[i]||[])[k]?'[x]':'[ ]';
-function practiceText(i){return `${i+1}. ${P[i].t}\n`+P[i].how.map((h,k)=>`   ${mark(i,k)} ${h}`).join('\n')}
+const noteOf=i=>(state.note[i]||'').trim();
+function practiceText(i){const n=noteOf(i);return `${i+1}. ${P[i].t}\n`+P[i].how.map((h,k)=>`   ${mark(i,k)} ${h}`).join('\n')+(n?`\n   Notatka (pytanie do grupy: ${P[i].q}): `+n.replace(/\n/g,'\n   '):'')}
 function planText(){const ids=P.map((p,i)=>i).filter(i=>state.done[i]);return 'Mój plan wdrożeń:\n\n'+(ids.length?ids.map(practiceText).join('\n\n'):'(brak)')}
 function plan(){
  const ids=P.map((p,i)=>i).filter(i=>state.done[i]);
- $('#plan').innerHTML=ids.length?ids.map(i=>`<li><div class="ph"><span>${i+1}. ${esc(P[i].t)}</span></div><ul>${P[i].how.map((h,k)=>`<li><span>${mark(i,k)==='[x]'?'☑':'☐'} ${esc(h)}</span></li>`).join('')}</ul></li>`).join(''):'<li class="empty" style="border-left-color:var(--line)">Nie zaznaczono jeszcze żadnej praktyki.</li>';
+ $('#plan').innerHTML=ids.length?ids.map(i=>`<li><div class="ph"><span>${i+1}. ${esc(P[i].t)}</span></div><ul>${P[i].how.map((h,k)=>`<li><span>${mark(i,k)==='[x]'?'☑':'☐'} ${esc(h)}</span></li>`).join('')}</ul>${noteOf(i)?`<p class="pn"><b>Notatka:</b> ${esc(noteOf(i))}</p>`:''}</li>`).join(''):'<li class="empty" style="border-left-color:var(--line)">Nie zaznaczono jeszcze żadnej praktyki.</li>';
 }
 function copyText(txt,btn){
  const fin=ok=>{if(btn){const o=btn.textContent;btn.textContent=ok?'Skopiowano':'Zaznacz ręcznie';btn.classList.toggle('ok',ok);setTimeout(()=>{btn.textContent=o;btn.classList.remove('ok')},1500)}};
